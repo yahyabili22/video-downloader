@@ -1,0 +1,1056 @@
+ <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Téléchargeur Vidéo Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .platforms {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .platform {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .platform:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .platform.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .platform-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 80px;
+        }
+
+        .platform-icon svg {
+            transition: all 0.3s ease;
+        }
+
+        .platform:hover .platform-icon svg {
+            transform: scale(1.1);
+        }
+
+        .youtube { color: #FF0000; }
+        .tiktok { color: #000000; }
+        .instagram { background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .spotify { color: #1DB954; }
+
+        .platform.active .platform-icon svg path {
+            fill: white !important;
+        }
+
+        .platform.active .platform-icon svg #instaGradient stop {
+            stop-color: white !important;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .download-options {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);
+        }
+
+        .input-label {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #999;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-field:focus + .input-label,
+        .input-field:not(:placeholder-shown) + .input-label {
+            top: -10px;
+            left: 15px;
+            font-size: 12px;
+            color: #4facfe;
+            background: white;
+            padding: 0 5px;
+        }
+
+        .quality-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quality-option {
+            padding: 12px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .quality-option:hover {
+            border-color: #4facfe;
+            background: #f8fbff;
+        }
+
+        .quality-option.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(238, 90, 36, 0.4);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e6ed;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e6ed;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: #4facfe;
+        }
+
+        /* Contact Section Styles */
+        .contact-section {
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e6ed;
+        }
+
+        .contact-section h2 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .contact-subtitle {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .contact-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .contact-method {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .contact-method:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .contact-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .contact-method h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .contact-method p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .contact-link {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .contact-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .chat-btn {
+            background: linear-gradient(135deg, #10ac84, #00d2d3);
+        }
+
+        /* Contact Form Styles */
+        .contact-form-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .contact-form {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .contact-form h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 1.8em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.2);
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #999;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            background: white;
+            padding: 0 5px;
+        }
+
+        .form-group input:focus + label,
+        .form-group select:focus + label,
+        .form-group textarea:focus + label,
+        .form-group input:not(:placeholder-shown) + label,
+        .form-group select:not([value=""]) + label,
+        .form-group textarea:not(:placeholder-shown) + label {
+            top: -10px;
+            left: 15px;
+            font-size: 12px;
+            color: #4facfe;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e6ed;
+        }
+
+        .btn-primary:hover,
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* FAQ Styles */
+        .faq-section {
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 1px solid #e0e6ed;
+        }
+
+        .faq-section h3 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            margin-bottom: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 20px;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #e9ecef;
+        }
+
+        .faq-toggle {
+            font-size: 1.5em;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 20px;
+            max-height: 200px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e6ed;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .platforms {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="site-icon">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="url(#headerGradient)" stroke="white" stroke-width="2"/>
+                    <path d="M8 12l4-3v6l-4-3z" fill="white"/>
+                    <path d="M12 9v6l4-3-4-3z" fill="white" opacity="0.8"/>
+                    <circle cx="18" cy="6" r="2" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="headerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff6b6b"/>
+                            <stop offset="50%" style="stop-color:#4facfe"/>
+                            <stop offset="100%" style="stop-color:#00f2fe"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1>📹 Téléchargeur Vidéo Pro</h1>
+            <p>Téléchargez vos vidéos préférées depuis YouTube, TikTok et Instagram</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Input section moved to top -->
+            <div class="input-section">
+                <div class="input-group">
+                    <input type="text" class="input-field" id="videoUrl" placeholder=" " required>
+                    <label class="input-label">Collez le lien de la vidéo ici</label>
+                </div>
+            </div>
+
+            <div class="platforms">
+                <div class="platform" data-platform="youtube" onclick="selectPlatform('youtube')">
+                    <div class="platform-icon youtube">
+                        <svg width="60" height="42" viewBox="0 0 24 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23.498 2.718C23.196 1.626 22.386 0.776 21.338 0.464C19.498 0 12 0 12 0S4.502 0 2.662 0.464C1.614 0.776 0.804 1.626 0.502 2.718C0.058 4.646 0.058 8.68 0.058 8.68S0.058 12.714 0.502 14.642C0.804 15.734 1.614 16.584 2.662 16.896C4.502 17.36 12 17.36 12 17.36S19.498 17.36 21.338 16.896C22.386 16.584 23.196 15.734 23.498 14.642C23.942 12.714 23.942 8.68 23.942 8.68S23.942 4.646 23.498 2.718Z" fill="#FF0000"/>
+                            <path d="M9.546 12.034L15.818 8.68L9.546 5.326V12.034Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <h3>YouTube</h3>
+                    <p>Vidéos haute qualité</p>
+                </div>
+                <div class="platform" data-platform="tiktok" onclick="selectPlatform('tiktok')">
+                    <div class="platform-icon tiktok">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#000000"/>
+                        </svg>
+                    </div>
+                    <h3>TikTok</h3>
+                    <p>Vidéos courtes</p>
+                </div>
+                <div class="platform" data-platform="instagram" onclick="selectPlatform('instagram')">
+                    <div class="platform-icon instagram">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="instaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#405de6"/>
+                                    <stop offset="20%" style="stop-color:#5851db"/>
+                                    <stop offset="40%" style="stop-color:#833ab4"/>
+                                    <stop offset="60%" style="stop-color:#c13584"/>
+                                    <stop offset="80%" style="stop-color:#e1306c"/>
+                                    <stop offset="100%" style="stop-color:#fd1d1d"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="url(#instaGradient)"/>
+                        </svg>
+                    </div>
+                    <h3>Instagram</h3>
+                    <p>Stories & Reels</p>
+                </div>
+                <div class="platform" data-platform="spotify" onclick="selectPlatform('spotify')">
+                    <div class="platform-icon spotify">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 0C5.374 0 0 5.373 0 12s5.374 12 12 12 12-5.373 12-12S18.626 0 12 0zm5.568 17.568c-.22.364-.7.478-1.063.26-2.91-1.78-6.57-2.184-10.89-1.196-.424.097-.848-.175-.946-.6-.098-.422.176-.847.6-.946 4.717-1.077 8.752-.622 11.947 1.38.364.22.478.7.26 1.063l.092.039zm1.516-3.377c-.282.453-.884.596-1.336.317-3.333-2.05-8.415-2.641-12.35-1.444-.528.16-1.085-.137-1.246-.665-.16-.527.138-1.085.665-1.245 4.516-1.37 10.133-.708 14.003 1.646.452.282.596.884.317 1.336l-.053.055zm.13-3.516c-3.998-2.375-10.59-2.593-14.402-1.433-.634.193-1.304-.158-1.497-.792-.193-.635.158-1.304.793-1.497 4.368-1.332 11.644-1.077 16.218 1.653.573.342.761 1.085.42 1.658-.342.574-1.086.761-1.659.42l.127-.009z" fill="#1DB954"/>
+                        </svg>
+                    </div>
+                    <h3>Spotify</h3>
+                    <p>Musique & Playlists</p>
+                </div>
+            </div>
+
+            <div class="download-options">
+                <div class="quality-selector">
+                    <div class="quality-option selected" data-quality="hd" onclick="selectQuality('hd')">
+                        HD (720p)
+                    </div>
+                    <div class="quality-option" data-quality="full-hd" onclick="selectQuality('full-hd')">
+                        Full HD (1080p)
+                    </div>
+                    <div class="quality-option" data-quality="4k" onclick="selectQuality('4k')">
+                        4K (2160p)
+                    </div>
+                    <div class="quality-option" data-quality="audio" onclick="selectQuality('audio')">
+                        Audio MP3
+                    </div>
+                </div>
+
+                <button class="download-btn" onclick="downloadVideo()">
+                    ⬇️ Télécharger Maintenant
+                </button>
+
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Téléchargement Rapide</h3>
+                    <p>Vitesse de téléchargement optimisée</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔒</div>
+                    <h3>100% Sécurisé</h3>
+                    <p>Aucune donnée personnelle collectée</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>Multi-Plateforme</h3>
+                    <p>Compatible tous appareils</p>
+                </div>
+            </div>
+
+            <!-- Contact Us Section -->
+            <div class="contact-section">
+                <h2>📞 Contactez-Nous</h2>
+                <p class="contact-subtitle">Une question ? Un problème ? Notre équipe est là pour vous aider !</p>
+                
+                <div class="contact-methods">
+                    <div class="contact-method">
+                        <div class="contact-icon">📧</div>
+                        <h3>Email</h3>
+                        <p>yahyabili22@gmail.com</p>
+                        <a href="mailto:yahyabili22@gmail.com" class="contact-link">Nous écrire</a>
+                    </div>
+                    
+                    <div class="contact-method">
+                        <div class="contact-icon">💬</div>
+                        <h3>Chat en Direct</h3>
+                        <p>Assistance instantanée 24/7</p>
+                        <button class="contact-link chat-btn" onclick="openChat()">Démarrer le chat</button>
+                    </div>
+                    
+                    <div class="contact-method">
+                        <div class="contact-icon">🎫</div>
+                        <h3>Support Ticket</h3>
+                        <p>Pour les problèmes techniques</p>
+                        <button class="contact-link" onclick="openTicketForm()">Créer un ticket</button>
+                    </div>
+                </div>
+
+                <div class="contact-form-container" id="contactFormContainer">
+                    <form class="contact-form" id="contactForm" onsubmit="submitContactForm(event)">
+                        <h3>📝 Formulaire de Contact</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <input type="text" id="contactName" required>
+                                <label>Nom complet</label>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="contactEmail" required>
+                                <label>Email</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <select id="contactSubject" required>
+                                <option value="">Choisissez un sujet</option>
+                                <option value="bug">🐛 Signaler un bug</option>
+                                <option value="feature">✨ Demande de fonctionnalité</option>
+                                <option value="support">🔧 Support technique</option>
+                                <option value="business">💼 Partenariat / Business</option>
+                                <option value="other">❓ Autre</option>
+                            </select>
+                            <label>Sujet</label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <textarea id="contactMessage" rows="5" required></textarea>
+                            <label>Votre message</label>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="closeContactForm()">Annuler</button>
+                            <button type="submit" class="btn-primary">📤 Envoyer</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="faq-section">
+                    <h3>❓ Questions Fréquentes</h3>
+                    <div class="faq-grid">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <span>Comment télécharger une vidéo ?</span>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>1. Copiez le lien de votre vidéo<br>2. Sélectionnez la plateforme<br>3. Choisissez la qualité<br>4. Cliquez sur "Télécharger"</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <span>Quels formats sont supportés ?</span>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>MP4, WEBM, MP3 en qualité HD, Full HD et 4K selon la disponibilité de la source.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <span>Le service est-il gratuit ?</span>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Oui, notre service est entièrement gratuit. Aucune inscription n'est requise.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 Téléchargeur Vidéo Pro - Tous droits réservés</p>
+            <p><small>⚠️ Respectez les droits d'auteur et les conditions d'utilisation des plateformes</small></p>
+        </div>
+    </div>
+
+    <script>
+        let selectedPlatform = '';
+        let selectedQuality = 'hd';
+
+        function selectPlatform(platform) {
+            // Remove active class from all platforms
+            document.querySelectorAll('.platform').forEach(p => p.classList.remove('active'));
+            
+            // Add active class to selected platform
+            document.querySelector(`[data-platform="${platform}"]`).classList.add('active');
+            
+            selectedPlatform = platform;
+            
+            // Update placeholder based on platform
+            const input = document.getElementById('videoUrl');
+            const label = document.querySelector('.input-label');
+            
+            switch(platform) {
+                case 'youtube':
+                    label.textContent = 'Collez le lien YouTube ici (ex: https://youtube.com/watch?v=...)';
+                    break;
+                case 'tiktok':
+                    label.textContent = 'Collez le lien TikTok ici (ex: https://tiktok.com/@user/video/...)';
+                    break;
+                case 'instagram':
+                    label.textContent = 'Collez le lien Instagram ici (ex: https://instagram.com/p/...)';
+                    break;
+                case 'spotify':
+                    label.textContent = 'Collez le lien Spotify ici (ex: https://open.spotify.com/track/...)';
+                    break;
+            }
+        }
+
+        function selectQuality(quality) {
+            document.querySelectorAll('.quality-option').forEach(q => q.classList.remove('selected'));
+            document.querySelector(`[data-quality="${quality}"]`).classList.add('selected');
+            selectedQuality = quality;
+        }
+
+        function isValidUrl(url, platform) {
+            const patterns = {
+                youtube: /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/,
+                tiktok: /^(https?:\/\/)?(www\.)?tiktok\.com/,
+                instagram: /^(https?:\/\/)?(www\.)?instagram\.com/,
+                spotify: /^(https?:\/\/)?(www\.)?open\.spotify\.com/
+            };
+            
+            return patterns[platform] ? patterns[platform].test(url) : false;
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+            
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function updateProgress(percentage) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            
+            if (percentage > 0) {
+                progressContainer.style.display = 'block';
+                progressFill.style.width = percentage + '%';
+            } else {
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+            }
+        }
+
+        async function downloadVideo() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const downloadBtn = document.querySelector('.download-btn');
+            
+            // Validation
+            if (!url) {
+                showStatus('❌ Veuillez coller un lien vidéo', 'error');
+                return;
+            }
+            
+            if (!selectedPlatform) {
+                showStatus('❌ Veuillez sélectionner une plateforme', 'error');
+                return;
+            }
+            
+            if (!isValidUrl(url, selectedPlatform)) {
+                showStatus(`❌ Le lien ne correspond pas à ${selectedPlatform.charAt(0).toUpperCase() + selectedPlatform.slice(1)}`, 'error');
+                return;
+            }
+            
+            // Disable button and show progress
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = '⏳ Traitement en cours...';
+            
+            // Simulate download progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 95) {
+                    clearInterval(progressInterval);
+                    progress = 95;
+                }
+                updateProgress(progress);
+            }, 500);
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                // Complete progress
+                clearInterval(progressInterval);
+                updateProgress(100);
+                
+                // Show success message
+                setTimeout(() => {
+                    showStatus('✅ Téléchargement terminé ! Vérifiez votre dossier de téléchargement.', 'success');
+                    updateProgress(0);
+                    
+                    // Reset button
+                    downloadBtn.disabled = false;
+                    downloadBtn.textContent = '⬇️ Télécharger Maintenant';
+                }, 1000);
+                
+            } catch (error) {
+                clearInterval(progressInterval);
+                updateProgress(0);
+                showStatus('❌ Erreur lors du téléchargement. Veuillez réessayer.', 'error');
+                
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = '⬇️ Télécharger Maintenant';
+            }
+        }
+
+        // Auto-detect platform from URL
+        document.getElementById('videoUrl').addEventListener('input', function(e) {
+            const url = e.target.value;
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                selectPlatform('youtube');
+            } else if (url.includes('tiktok.com')) {
+                selectPlatform('tiktok');
+            } else if (url.includes('instagram.com')) {
+                selectPlatform('instagram');
+            } else if (url.includes('open.spotify.com')) {
+                selectPlatform('spotify');
+            }
+        });
+
+        // Enter key to download
+        document.getElementById('videoUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                downloadVideo();
+            }
+        });
+
+        // Contact form functions
+        function openChat() {
+            showStatus('💬 Chat en cours de développement. Utilisez le formulaire de contact en attendant !', 'error');
+        }
+
+        function openTicketForm() {
+            document.getElementById('contactFormContainer').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeContactForm() {
+            document.getElementById('contactFormContainer').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function submitContactForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const subject = document.getElementById('contactSubject').value;
+            const message = document.getElementById('contactMessage').value;
+            
+            // Simulate form submission
+            setTimeout(() => {
+                showStatus(`✅ Merci ${name} ! Votre message a été envoyé. Nous vous répondrons dans les 24h.`, 'success');
+                closeContactForm();
+                document.getElementById('contactForm').reset();
+            }, 1000);
+        }
+
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            // Close all other FAQ items
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Toggle current item
+            if (!isActive) {
+                faqItem.classList.add('active');
+            }
+        }
+
+        // Close contact form when clicking outside
+        document.getElementById('contactFormContainer').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeContactForm();
+            }
+        });
+
+        // Close contact form with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeContactForm();
+            }
+        });
+    </script>
+</body>
+</html>
